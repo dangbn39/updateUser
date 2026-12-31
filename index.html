@@ -636,7 +636,7 @@ function dienSan() {
   if (PRE.b1) $("b1").checked = true;
   if (PRE.b2) $("b2").checked = true;
   if (PRE.b3 !== false) $("b3").checked = true;
-  if (PRE.ghi) baoLoi(PRE.ghi, "ok");
+  if (PRE.ghi) baoLoi(PRE.ghi + (PRE.ts ? "  ·  số liệu đọc lúc " + PRE.ts : ""), "ok");
 }
 
 veDanhSachDB();
