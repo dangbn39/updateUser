@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vận hành DB test</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --nen: var(--tg-theme-bg-color, #ffffff);
+    --the: var(--tg-theme-secondary-bg-color, #f2f4f7);
+    --chu: var(--tg-theme-text-color, #0f172a);
+    --chu-phu: var(--tg-theme-hint-color, #6b7280);
+    --nhan: var(--tg-theme-link-color, #4f46e5);
+    --nut-chu: var(--tg-theme-button-text-color, #ffffff);
+    --vien: rgba(128, 128, 128, .28);
+    --cam: #d97706;
+    --duong: #0284c7;
+    --cham: #4f46e5;
+    --do: #dc2626;
+    --xanh: #16a34a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--nen); color: var(--chu);
+    font: 15px/1.45 -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+    padding: 0 12px calc(28px + env(safe-area-inset-bottom));
+  }
+  h1 { font-size: 17px; margin: 14px 0 2px; }
+  .phu { color: var(--chu-phu); font-size: 13px; }
+
+  .the {
+    background: var(--the); border-radius: 14px; margin-top: 12px;
+    overflow: hidden; border-left: 4px solid transparent;
+  }
+  .the.c1 { border-left-color: var(--cam); }
+  .the.c2 { border-left-color: var(--duong); }
+  .the.c3 { border-left-color: var(--cham); }
+  .dau {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; font-weight: 600; cursor: pointer; user-select: none;
+  }
+  .dau .mo-ta { font-weight: 400; color: var(--chu-phu); font-size: 12px; }
+  .than { padding: 2px 14px 14px; display: none; }
+  .the.mo .than { display: block; }
+  .mui { margin-left: auto; color: var(--chu-phu); transition: transform .15s; }
+  .the.mo .mui { transform: rotate(90deg); }
+
+  label.hang {
+    display: flex; align-items: center; gap: 10px; padding: 7px 0;
+  }
+  label.hang > span.ten {
+    flex: 0 0 104px; color: var(--chu-phu); font-size: 13px;
+  }
+  input[type=text], textarea {
+    flex: 1 1 auto; width: 100%; min-width: 0;
+    font: inherit; color: var(--chu);
+    background: var(--nen); border: 1px solid var(--vien);
+    border-radius: 10px; padding: 10px 11px;
+  }
+  input:focus, textarea:focus { outline: 2px solid var(--nhan); outline-offset: -1px; }
+  textarea { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+             font-size: 13px; min-height: 150px; resize: vertical; }
+
+  .ct { position: relative; width: 44px; height: 26px; flex: 0 0 44px; }
+  .ct input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; }
+  .ct i {
+    position: absolute; inset: 0; background: var(--vien);
+    border-radius: 999px; transition: background .15s;
+  }
+  .ct i::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; transition: transform .15s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  .ct input:checked + i { background: var(--nhan); }
+  .ct input:checked + i::after { transform: translateX(18px); }
+
+  .nhom-ten {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: .04em;
+    color: var(--chu-phu); margin: 14px 0 4px; text-transform: uppercase;
+  }
+  .nhom-ten button { margin-left: auto; }
+  .db {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 2px; border-bottom: 1px solid var(--vien);
+  }
+  .db:last-child { border-bottom: 0; }
+  .db .ten { flex: 1 1 auto; min-width: 0; }
+  .db .ten b { font-weight: 600; }
+  .db .ten small { display: block; color: var(--chu-phu); font-size: 11px; }
+
+  button.nho {
+    font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 8px;
+    border: 1px solid var(--vien); background: var(--nen); color: var(--nhan);
+  }
+  button.rong {
+    display: block; width: 100%; font: inherit; font-weight: 600;
+    padding: 12px; border-radius: 12px; border: 0; margin-top: 10px;
+    background: var(--nhan); color: var(--nut-chu);
+  }
+  button.rong.phu { background: var(--nen); color: var(--nhan);
+                    border: 1px solid var(--vien); }
+
+  .tab { display: flex; gap: 6px; background: var(--the);
+         border-radius: 12px; padding: 4px; margin-top: 12px; }
+  .tab button {
+    flex: 1; font: inherit; font-weight: 600; font-size: 14px; padding: 9px;
+    border: 0; border-radius: 9px; background: transparent; color: var(--chu-phu);
+  }
+  .tab button.chon { background: var(--nen); color: var(--chu); }
+
+  .canh {
+    margin-top: 12px; padding: 11px 13px; border-radius: 12px;
+    background: rgba(217, 119, 6, .13); color: var(--cam); font-size: 13px;
+  }
+  .loi { background: rgba(220, 38, 38, .13); color: var(--do); }
+  .ok  { background: rgba(22, 163, 74, .13); color: var(--xanh); }
+  .an { display: none; }
+  .dem { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<h1>Vận hành user trên nhiều DB test</h1>
+<div class="phu" id="tom-tat">Đang nạp…</div>
+
+<div id="canh-bao" class="canh an"></div>
+
+<!-- ---------------------------------------------------------- chọn database -->
+<div class="the" id="the-db">
+  <div class="dau" data-gap>
+    <span>🗄️ Database</span>
+    <span class="mo-ta" id="dem-db">chưa chọn</span>
+    <span class="mui">›</span>
+  </div>
+  <div class="than">
+    <div style="display:flex;gap:8px;margin:4px 0 2px">
+      <button class="nho" id="bo-het" style="flex:1">Bỏ chọn tất cả</button>
+      <button class="nho" id="nho-lan-truoc" style="flex:1">Như lần trước</button>
+    </div>
+    <div id="ds-db"></div>
+  </div>
+</div>
+
+<!-- ------------------------------------------------------------------- tab -->
+<div class="tab">
+  <button id="tab-tay" class="chon">Từng yêu cầu</button>
+  <button id="tab-loat">Hàng loạt</button>
+</div>
+
+<!-- ------------------------------------------------------- nhập từng yêu cầu -->
+<div id="khung-tay">
+
+  <div class="the c1" id="the1">
+    <div class="dau" data-gap>
+      <span class="ct" onclick="event.stopPropagation()">
+        <input type="checkbox" id="b1"><i></i>
+      </span>
+      <span>1. Đăng xuất user</span>
+      <span class="mui">›</span>
+    </div>
+    <div class="than">
+      <label class="hang">
+        <span class="ten">Mã user</span>
+        <input type="text" id="off_u" inputmode="numeric" autocomplete="off">
+      </label>
+      <div class="phu">↔ dùng chung Mã user với bước 3</div>
+    </div>
+  </div>
+
+  <div class="the c2" id="the2">
+    <div class="dau" data-gap>
+      <span class="ct" onclick="event.stopPropagation()">
+        <input type="checkbox" id="b2"><i></i>
+      </span>
+      <span>2. Thêm / sửa trạm làm việc</span>
+      <span class="mui">›</span>
+    </div>
+    <div class="than">
+      <label class="hang">
+        <span class="ten">Mã chi nhánh</span>
+        <input type="text" id="ws_cn" inputmode="numeric" maxlength="6" autocomplete="off">
+      </label>
+      <label class="hang">
+        <span class="ten">Tên máy</span>
+        <input type="text" id="ws_may" autocapitalize="characters" autocomplete="off">
+      </label>
+      <label class="hang">
+        <span class="ten">Mô tả</span>
+        <input type="text" id="ws_mt" autocomplete="off">
+      </label>
+      <div class="phu">↔ dùng chung Mã chi nhánh với bước 3 · Mô tả để trống thì lấy tên máy</div>
+    </div>
+  </div>
+
+  <div class="the c3" id="the3">
+    <div class="dau" data-gap>
+      <span class="ct" onclick="event.stopPropagation()">
+        <input type="checkbox" id="b3"><i></i>
+      </span>
+      <span>3. Tạo / cập nhật user</span>
+      <span class="mui">›</span>
+    </div>
+    <div class="than">
+      <label class="hang">
+        <span class="ten">Mã user</span>
+        <input type="text" id="u_u" inputmode="numeric" autocomplete="off">
+      </label>
+      <label class="hang">
+        <span class="ten">Mã chi nhánh</span>
+        <input type="text" id="u_cn" inputmode="numeric" maxlength="6" autocomplete="off">
+      </label>
+      <label class="hang">
+        <span class="ten">Họ tên</span>
+        <input type="text" id="u_ten" autocapitalize="characters" autocomplete="off">
+      </label>
+      <label class="hang">
+        <span class="ten">Nhóm quyền</span>
+        <input type="text" id="u_nq" autocapitalize="characters" autocomplete="off">
+      </label>
+      <label class="hang">
+        <span class="ten">role_id</span>
+        <input type="text" id="u_role" inputmode="numeric" autocomplete="off">
+      </label>
+      <label class="hang">
+        <span class="ten">Department</span>
+        <input type="text" id="u_dept" inputmode="numeric" autocomplete="off">
+      </label>
+      <label class="hang">
+        <span class="ten">Email</span>
+        <input type="text" id="u_mail" inputmode="email" autocomplete="off">
+      </label>
+      <button class="rong phu" id="nut-nap">⟳ Nạp thông tin user từ DB</button>
+      <div class="phu" style="margin-top:6px">
+        Chỉ cần Mã user. Bot đọc trên mọi DB đang chọn rồi gửi lại bảng so sánh.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ------------------------------------------------------------ hàng loạt -->
+<div id="khung-loat" class="an">
+  <div class="the">
+    <div class="dau" style="cursor:default">
+      <span>📋 Dán danh sách lệnh</span>
+      <span class="mo-ta dem" id="dem-lenh">0 lệnh</span>
+    </div>
+    <div class="than" style="display:block">
+      <textarea id="loat" placeholder="Mỗi lệnh một dòng, kết thúc bằng dấu ;"></textarea>
+      <div class="phu" style="margin-top:8px">
+        Chỉ nhận ba thủ tục: bidv_prc_offuser · BIDV_ADD_WORKSTATION · proc3.
+        Tên schema trong câu lệnh được bỏ qua, luôn dùng schema của từng DB.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- -------------------------------------------------------------- tuỳ chọn -->
+<div class="the" id="the-tuy-chon">
+  <div class="dau" data-gap>
+    <span>⚙️ Tuỳ chọn</span>
+    <span class="mo-ta" id="tom-tuy-chon"></span>
+    <span class="mui">›</span>
+  </div>
+  <div class="than">
+    <div class="db">
+      <span class="ct"><input type="checkbox" id="o_auto" checked><i></i></span>
+      <span class="ten"><b>Tự đăng xuất trước khi sửa user</b>
+        <small>Chèn offuser trước mỗi lệnh proc3</small></span>
+    </div>
+    <div class="db">
+      <span class="ct"><input type="checkbox" id="o_dung"><i></i></span>
+      <span class="ten"><b>Dừng khi gặp lỗi</b>
+        <small>Một DB lỗi là dừng, không chạy tiếp</small></span>
+    </div>
+    <div class="db">
+      <span class="ct"><input type="checkbox" id="o_xem"><i></i></span>
+      <span class="ten"><b>Chỉ xem trước</b>
+        <small>In ra lệnh sẽ chạy, không đụng vào database</small></span>
+    </div>
+  </div>
+</div>
+
+<button class="rong" id="nut-gui" style="margin-top:16px">Gửi để chạy</button>
+<div class="phu" style="margin-top:10px">
+  Bot sẽ hỏi xác nhận một lần nữa trước khi chạy thật.
+</div>
+
+<script>
+"use strict";
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+var $ = function (id) { return document.getElementById(id); };
+var KHOA_NHO = "vanhanh-db-chon";
+
+/* ------------------------------------------------- đọc tham số từ đường dẫn */
+function giaiMa(s) {
+  if (!s) return null;
+  try {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), by = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(by);
+  } catch (e) { return null; }
+}
+
+var tham = new URLSearchParams(location.search);
+var DS_DB = [];
+var thoDB = giaiMa(tham.get("dbs"));
+if (thoDB) {
+  thoDB.split(";").forEach(function (d) {
+    var p = d.split("|");
+    if (p[0]) DS_DB.push({ k: p[0], l: p[1] || p[0], g: p[2] || "Khác" });
+  });
+}
+var PRE = null;
+try { PRE = JSON.parse(giaiMa(tham.get("p")) || "null"); } catch (e) { PRE = null; }
+
+/* ----------------------------------------------------------- dựng danh sách */
+var chonDB = {};
+function veDanhSachDB() {
+  var khung = $("ds-db");
+  if (!DS_DB.length) {
+    khung.innerHTML = '<div class="canh loi">Không nhận được danh sách database. '
+      + 'Hãy đóng rồi mở lại bảng điều khiển bằng lệnh /app trong khung chat.</div>';
+    return;
+  }
+  var nhom = {}, thuTu = [];
+  DS_DB.forEach(function (d) {
+    if (!nhom[d.g]) { nhom[d.g] = []; thuTu.push(d.g); }
+    nhom[d.g].push(d);
+  });
+  var h = "";
+  thuTu.forEach(function (g) {
+    h += '<div class="nhom-ten"><span>' + g + '</span>'
+       + '<button class="nho" data-nhom="' + g + '">Chọn cả nhóm</button></div>';
+    nhom[g].forEach(function (d) {
+      h += '<div class="db">'
+         + '<span class="ct"><input type="checkbox" data-db="' + d.k + '"><i></i></span>'
+         + '<span class="ten"><b>' + d.l + '</b><small>' + d.k + '</small></span>'
+         + '</div>';
+    });
+  });
+  khung.innerHTML = h;
+  khung.querySelectorAll("input[data-db]").forEach(function (o) {
+    o.addEventListener("change", function () {
+      chonDB[o.dataset.db] = o.checked;
+      capNhatDem();
+    });
+  });
+  khung.querySelectorAll("button[data-nhom]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var ten = b.dataset.nhom;
+      var cac = DS_DB.filter(function (d) { return d.g === ten; });
+      var bat = !cac.every(function (d) { return chonDB[d.k]; });
+      cac.forEach(function (d) { chonDB[d.k] = bat; });
+      dongBoO(); capNhatDem(); rung();
+    });
+  });
+}
+
+function dongBoO() {
+  document.querySelectorAll("input[data-db]").forEach(function (o) {
+    o.checked = !!chonDB[o.dataset.db];
+  });
+}
+
+function daChon() {
+  return DS_DB.filter(function (d) { return chonDB[d.k]; }).map(function (d) { return d.k; });
+}
+
+function capNhatDem() {
+  var n = daChon().length;
+  $("dem-db").textContent = n ? "đã chọn " + n : "chưa chọn";
+  $("tom-tat").textContent = n
+    ? "Đã chọn " + n + "/" + DS_DB.length + " database"
+    : "Chọn database rồi nhập yêu cầu";
+  capNhatNut();
+  try { localStorage.setItem(KHOA_NHO, JSON.stringify(daChon())); } catch (e) {}
+}
+
+/* -------------------------------------------------------------- gập mở thẻ */
+document.querySelectorAll(".dau[data-gap]").forEach(function (d) {
+  d.addEventListener("click", function () { d.parentElement.classList.toggle("mo"); });
+});
+
+/* ------------------------------------------------- đồng bộ hai chiều các ô */
+function noi(a, b) {
+  var khoa = false;
+  function tao(x, y) {
+    return function () {
+      if (khoa) return; khoa = true;
+      if (x.value !== y.value) y.value = x.value;
+      khoa = false; capNhatNut();
+    };
+  }
+  a.addEventListener("input", tao(a, b));
+  b.addEventListener("input", tao(b, a));
+}
+noi($("off_u"), $("u_u"));
+noi($("ws_cn"), $("u_cn"));
+
+/* ------------------------------------------------------------------- tabs */
+var cheDo = "tay";
+function datTab(x) {
+  cheDo = x;
+  $("tab-tay").classList.toggle("chon", x === "tay");
+  $("tab-loat").classList.toggle("chon", x === "loat");
+  $("khung-tay").classList.toggle("an", x !== "tay");
+  $("khung-loat").classList.toggle("an", x !== "loat");
+  capNhatNut();
+}
+$("tab-tay").addEventListener("click", function () { datTab("tay"); });
+$("tab-loat").addEventListener("click", function () { datTab("loat"); });
+
+$("loat").addEventListener("input", function () {
+  var n = $("loat").value.split(";").filter(function (s) { return s.trim(); }).length;
+  $("dem-lenh").textContent = n + " lệnh";
+  capNhatNut();
+});
+
+/* --------------------------------------------------------------- tuỳ chọn */
+["o_auto", "o_dung", "o_xem"].forEach(function (id) {
+  $(id).addEventListener("change", function () { tomTatTuyChon(); capNhatNut(); });
+});
+function tomTatTuyChon() {
+  var t = [];
+  if ($("o_xem").checked) t.push("chỉ xem trước");
+  if ($("o_dung").checked) t.push("dừng khi lỗi");
+  if (!$("o_auto").checked) t.push("không tự offuser");
+  $("tom-tuy-chon").textContent = t.length ? t.join(" · ") : "mặc định";
+}
+
+/* ------------------------------------------------------- kiểm tra và gửi đi */
+function v(id) { return $(id).value.trim(); }
+
+function buocDangBat() {
+  return { b1: $("b1").checked, b2: $("b2").checked, b3: $("b3").checked };
+}
+
+function kiemTra() {
+  var dbs = daChon();
+  if (!dbs.length) return "Chưa chọn database nào.";
+  if (cheDo === "loat") {
+    if (!v("loat")) return "Chưa dán lệnh nào.";
+    if (v("loat").length > 3000) return "Quá dài — hãy chia thành nhiều lần, mỗi lần dưới 3000 ký tự.";
+    return null;
+  }
+  var b = buocDangBat();
+  if (!b.b1 && !b.b2 && !b.b3) return "Chưa bật bước nào.";
+  if (b.b1 && !v("off_u")) return "Bước 1 thiếu Mã user.";
+  if (b.b2 && (!v("ws_cn") || !v("ws_may"))) return "Bước 2 thiếu Mã chi nhánh hoặc Tên máy.";
+  if (b.b3) {
+    var thieu = [];
+    if (!v("u_u")) thieu.push("Mã user");
+    if (!v("u_cn")) thieu.push("Mã chi nhánh");
+    if (!v("u_ten")) thieu.push("Họ tên");
+    if (!v("u_nq")) thieu.push("Nhóm quyền");
+    if (!v("u_role")) thieu.push("role_id");
+    if (!v("u_dept")) thieu.push("Department");
+    if (!v("u_mail")) thieu.push("Email");
+    if (thieu.length) return "Bước 3 còn thiếu: " + thieu.join(", ") + ".";
+  }
+  return null;
+}
+
+function baoLoi(s, loai) {
+  var o = $("canh-bao");
+  o.className = "canh" + (loai === "loi" ? " loi" : loai === "ok" ? " ok" : "");
+  o.textContent = s || "";
+  o.classList.toggle("an", !s);
+}
+
+function capNhatNut() {
+  var loi = kiemTra();
+  var nhan = $("o_xem").checked ? "Xem trước" : "Gửi để chạy";
+  var n = daChon().length;
+  if (!loi && n) nhan += " trên " + n + " DB";
+  $("nut-gui").textContent = nhan;
+  $("nut-gui").disabled = !!loi;
+  $("nut-gui").style.opacity = loi ? .5 : 1;
+  if (tg && tg.MainButton) {
+    tg.MainButton.setParams({
+      text: nhan.toUpperCase(),
+      is_active: !loi,
+      is_visible: true,
+      color: $("o_xem").checked ? "#64748b" : undefined
+    });
+  }
+}
+
+function rung() {
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+}
+
+function goi(act) {
+  var goiTin = {
+    v: 1, act: act, dbs: daChon(),
+    xem: $("o_xem").checked, dung: $("o_dung").checked, auto: $("o_auto").checked
+  };
+  if (act === "nap") {
+    goiTin.u = v("u_u");
+    goiTin.nq = v("u_nq");
+    goiTin.giu = {
+      off: v("off_u"), ws_cn: v("ws_cn"), ws_may: v("ws_may"), ws_mt: v("ws_mt"),
+      b1: $("b1").checked, b2: $("b2").checked, b3: $("b3").checked
+    };
+  } else if (cheDo === "loat") {
+    goiTin.mode = "loat";
+    goiTin.loat = v("loat");
+  } else {
+    goiTin.mode = "tay";
+    var b = buocDangBat();
+    if (b.b1) goiTin.off = { u: v("off_u") };
+    if (b.b2) goiTin.ws = { cn: v("ws_cn"), may: v("ws_may"), mt: v("ws_mt") };
+    if (b.b3) goiTin.u3 = {
+      u: v("u_u"), cn: v("u_cn"), ten: v("u_ten"), nq: v("u_nq"),
+      role: v("u_role"), dept: v("u_dept"), mail: v("u_mail")
+    };
+  }
+  var s = JSON.stringify(goiTin);
+  if (s.length > 4000) { baoLoi("Nội dung quá dài, hãy chia nhỏ.", "loi"); return; }
+  if (tg && tg.sendData) { tg.sendData(s); }
+  else { baoLoi("Trang này phải mở từ trong Telegram mới gửi được.", "loi"); }
+}
+
+$("nut-gui").addEventListener("click", function () {
+  var loi = kiemTra();
+  if (loi) { baoLoi(loi, "loi"); return; }
+  goi("chay");
+});
+$("nut-nap").addEventListener("click", function () {
+  if (!daChon().length) { baoLoi("Chưa chọn database nào.", "loi"); return; }
+  if (!v("u_u")) { baoLoi("Nhập Mã user trước khi nạp.", "loi"); return; }
+  baoLoi("");
+  goi("nap");
+});
+if (tg && tg.MainButton) {
+  tg.MainButton.onClick(function () {
+    var loi = kiemTra();
+    if (loi) { baoLoi(loi, "loi"); return; }
+    goi("chay");
+  });
+}
+
+$("bo-het").addEventListener("click", function () {
+  chonDB = {}; dongBoO(); capNhatDem(); rung();
+});
+$("nho-lan-truoc").addEventListener("click", function () {
+  try {
+    (JSON.parse(localStorage.getItem(KHOA_NHO) || "[]") || []).forEach(function (k) {
+      chonDB[k] = true;
+    });
+  } catch (e) {}
+  dongBoO(); capNhatDem(); rung();
+});
+
+/* ------------------------------------------------------------- điền sẵn */
+function dienSan() {
+  if (!PRE) {
+    try {
+      (JSON.parse(localStorage.getItem(KHOA_NHO) || "[]") || []).forEach(function (k) {
+        chonDB[k] = true;
+      });
+    } catch (e) {}
+    return;
+  }
+  (PRE.dbs || []).forEach(function (k) { chonDB[k] = true; });
+  var m = { off_u: PRE.off, ws_cn: PRE.ws_cn, ws_may: PRE.ws_may, ws_mt: PRE.ws_mt,
+            u_u: PRE.u, u_cn: PRE.cn, u_ten: PRE.ten, u_nq: PRE.nq,
+            u_role: PRE.role, u_dept: PRE.dept, u_mail: PRE.mail };
+  Object.keys(m).forEach(function (id) { if (m[id]) $(id).value = m[id]; });
+  if (PRE.u && !PRE.off) $("off_u").value = PRE.u;
+  if (PRE.cn && !PRE.ws_cn) $("ws_cn").value = PRE.cn;
+  if (PRE.b1) $("b1").checked = true;
+  if (PRE.b2) $("b2").checked = true;
+  if (PRE.b3 !== false) $("b3").checked = true;
+  if (PRE.ghi) baoLoi(PRE.ghi, "ok");
+}
+
+veDanhSachDB();
+dienSan();
+dongBoO();
+capNhatDem();
+tomTatTuyChon();
+$("the3").classList.add("mo");
+if (!daChon().length) $("the-db").classList.add("mo");
+["b1", "b2", "b3"].forEach(function (id) {
+  $(id).addEventListener("change", function () {
+    if ($(id).checked) $(id).closest(".the").classList.add("mo");
+    capNhatNut(); rung();
+  });
+});
+document.querySelectorAll("input[type=text], textarea").forEach(function (o) {
+  o.addEventListener("input", function () { baoLoi(""); capNhatNut(); });
+});
+capNhatNut();
+</script>
+</body>
+</html>
