@@ -39,12 +39,19 @@
   .the.c3 { border-left-color: var(--cham); }
   .dau {
     display: flex; align-items: center; gap: 10px;
-    padding: 12px 14px; font-weight: 600; cursor: pointer; user-select: none;
+    padding: 14px; min-height: 60px; font-weight: 600;
+    cursor: pointer; user-select: none;
+  }
+  .dau:active { background: rgba(128, 128, 128, .12); }
+  .mui {
+    margin-left: auto; color: var(--chu-phu);
+    width: 46px; min-height: 46px; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 20px; transition: transform .15s;
   }
   .dau .mo-ta { font-weight: 400; color: var(--chu-phu); font-size: 12px; }
   .than { padding: 2px 14px 14px; display: none; }
   .the.mo .than { display: block; }
-  .mui { margin-left: auto; color: var(--chu-phu); transition: transform .15s; }
   .the.mo .mui { transform: rotate(90deg); }
 
   label.hang {
@@ -63,20 +70,21 @@
   textarea { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
              font-size: 13px; min-height: 150px; resize: vertical; }
 
-  .ct { position: relative; width: 44px; height: 26px; flex: 0 0 44px; }
-  .ct input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; }
+  .ct { position: relative; width: 52px; height: 31px; flex: 0 0 52px; }
+  .ct input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0;
+              pointer-events: none; }
   .ct i {
     position: absolute; inset: 0; background: var(--vien);
     border-radius: 999px; transition: background .15s;
   }
   .ct i::after {
     content: ""; position: absolute; top: 3px; left: 3px;
-    width: 20px; height: 20px; border-radius: 50%;
+    width: 25px; height: 25px; border-radius: 50%;
     background: #fff; transition: transform .15s;
     box-shadow: 0 1px 3px rgba(0,0,0,.3);
   }
   .ct input:checked + i { background: var(--nhan); }
-  .ct input:checked + i::after { transform: translateX(18px); }
+  .ct input:checked + i::after { transform: translateX(21px); }
 
   .nhom-ten {
     display: flex; align-items: center; gap: 8px;
@@ -85,16 +93,18 @@
   }
   .nhom-ten button { margin-left: auto; }
   .db {
-    display: flex; align-items: center; gap: 12px;
-    padding: 9px 2px; border-bottom: 1px solid var(--vien);
+    display: flex; align-items: center; gap: 14px;
+    padding: 11px 4px; min-height: 56px; cursor: pointer; user-select: none;
+    border-bottom: 1px solid var(--vien);
   }
+  .db:active { background: rgba(128, 128, 128, .12); }
   .db:last-child { border-bottom: 0; }
   .db .ten { flex: 1 1 auto; min-width: 0; }
   .db .ten b { font-weight: 600; }
   .db .ten small { display: block; color: var(--chu-phu); font-size: 11px; }
 
   button.nho {
-    font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 8px;
+    font: inherit; font-size: 13px; padding: 10px 12px; border-radius: 9px;
     border: 1px solid var(--vien); background: var(--nen); color: var(--nhan);
   }
   button.rong {
@@ -156,12 +166,10 @@
 <div id="khung-tay">
 
   <div class="the c1" id="the1">
-    <div class="dau" data-gap>
-      <span class="ct" onclick="event.stopPropagation()">
-        <input type="checkbox" id="b1"><i></i>
-      </span>
+    <div class="dau" data-buoc="b1">
+      <span class="ct"><input type="checkbox" id="b1"><i></i></span>
       <span>1. Đăng xuất user</span>
-      <span class="mui">›</span>
+      <span class="mui" data-gap>›</span>
     </div>
     <div class="than">
       <label class="hang">
@@ -173,12 +181,10 @@
   </div>
 
   <div class="the c2" id="the2">
-    <div class="dau" data-gap>
-      <span class="ct" onclick="event.stopPropagation()">
-        <input type="checkbox" id="b2"><i></i>
-      </span>
+    <div class="dau" data-buoc="b2">
+      <span class="ct"><input type="checkbox" id="b2"><i></i></span>
       <span>2. Thêm / sửa trạm làm việc</span>
-      <span class="mui">›</span>
+      <span class="mui" data-gap>›</span>
     </div>
     <div class="than">
       <label class="hang">
@@ -198,12 +204,10 @@
   </div>
 
   <div class="the c3" id="the3">
-    <div class="dau" data-gap>
-      <span class="ct" onclick="event.stopPropagation()">
-        <input type="checkbox" id="b3"><i></i>
-      </span>
+    <div class="dau" data-buoc="b3">
+      <span class="ct"><input type="checkbox" id="b3"><i></i></span>
       <span>3. Tạo / cập nhật user</span>
-      <span class="mui">›</span>
+      <span class="mui" data-gap>›</span>
     </div>
     <div class="than">
       <label class="hang">
@@ -224,7 +228,8 @@
       </label>
       <label class="hang">
         <span class="ten">role_id</span>
-        <input type="text" id="u_role" inputmode="numeric" autocomplete="off">
+        <input type="text" id="u_role" inputmode="numeric" autocomplete="off"
+               placeholder="tự tra theo nhóm quyền">
       </label>
       <label class="hang">
         <span class="ten">Department</span>
@@ -234,6 +239,9 @@
         <span class="ten">Email</span>
         <input type="text" id="u_mail" inputmode="email" autocomplete="off">
       </label>
+      <div class="phu" id="ghi-chu-role" style="margin:-2px 0 6px 114px">
+        Để trống role_id thì bot tự tra theo Nhóm quyền trên từng DB.
+      </div>
       <button class="rong phu" id="nut-nap">⟳ Nạp thông tin user từ DB</button>
       <div class="phu" style="margin-top:6px">
         Chỉ cần Mã user. Bot đọc trên mọi DB đang chọn rồi gửi lại bảng so sánh.
@@ -349,11 +357,12 @@ function veDanhSachDB() {
     });
   });
   khung.innerHTML = h;
-  khung.querySelectorAll("input[data-db]").forEach(function (o) {
-    o.addEventListener("change", function () {
+  khung.addEventListener("change", function (su) {
+    var o = su.target;
+    if (o && o.dataset && o.dataset.db) {
       chonDB[o.dataset.db] = o.checked;
-      capNhatDem();
-    });
+      capNhatDem(); rung();
+    }
   });
   khung.querySelectorAll("button[data-nhom]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -386,10 +395,55 @@ function capNhatDem() {
   try { localStorage.setItem(KHOA_NHO, JSON.stringify(daChon())); } catch (e) {}
 }
 
-/* -------------------------------------------------------------- gập mở thẻ */
-document.querySelectorAll(".dau[data-gap]").forEach(function (d) {
-  d.addEventListener("click", function () { d.parentElement.classList.toggle("mo"); });
+/* ---------------------------- bấm ở đâu cũng trúng: gập mở thẻ, bật tắt bước */
+document.addEventListener("click", function (su) {
+  /* mũi tên: chỉ gập mở, không đổi trạng thái bước */
+  var mui = su.target.closest(".mui[data-gap]");
+  if (mui) {
+    su.preventDefault(); su.stopPropagation();
+    mui.closest(".the").classList.toggle("mo");
+    return;
+  }
+  /* đầu thẻ có công tắc: bấm bất cứ đâu trên dải này là bật/tắt bước */
+  var dau = su.target.closest(".dau[data-buoc]");
+  if (dau) {
+    var o = document.getElementById(dau.dataset.buoc);
+    o.checked = !o.checked;
+    o.dispatchEvent(new Event("change", { bubbles: true }));
+    return;
+  }
+  /* đầu thẻ thường: gập mở */
+  var dau2 = su.target.closest(".dau[data-gap]");
+  if (dau2) { dau2.parentElement.classList.toggle("mo"); return; }
+  /* một dòng database hoặc một dòng tuỳ chọn: bấm cả dòng */
+  var dong = su.target.closest(".db");
+  if (dong) {
+    var c = dong.querySelector("input[type=checkbox]");
+    if (!c) return;
+    c.checked = !c.checked;
+    c.dispatchEvent(new Event("change", { bubbles: true }));
+  }
 });
+
+/* ---------------- đổi Nhóm quyền thì bỏ role_id cũ để bot tra lại theo DB */
+(function () {
+  var nq = $("u_nq"), role = $("u_role"), ghi = $("ghi-chu-role");
+  nq.addEventListener("input", function () {
+    if (nq.value.trim().toUpperCase() === (nq.dataset.goc || "")) return;
+    if (role.value) {
+      role.value = "";
+      ghi.textContent = "Đã bỏ role_id cũ — bot sẽ tra lại theo Nhóm quyền "
+                      + nq.value.trim().toUpperCase() + " trên từng DB.";
+      ghi.style.color = "var(--xanh)";
+    }
+  });
+  role.addEventListener("input", function () {
+    if (role.value.trim()) {
+      ghi.textContent = "Đang dùng role_id bạn tự điền, bot không tra lại.";
+      ghi.style.color = "var(--cam)";
+    }
+  });
+})();
 
 /* ------------------------------------------------- đồng bộ hai chiều các ô */
 function noi(a, b) {
@@ -463,7 +517,6 @@ function kiemTra() {
     if (!v("u_cn")) thieu.push("Mã chi nhánh");
     if (!v("u_ten")) thieu.push("Họ tên");
     if (!v("u_nq")) thieu.push("Nhóm quyền");
-    if (!v("u_role")) thieu.push("role_id");
     if (!v("u_dept")) thieu.push("Department");
     if (!v("u_mail")) thieu.push("Email");
     if (thieu.length) return "Bước 3 còn thiếu: " + thieu.join(", ") + ".";
@@ -579,6 +632,7 @@ function dienSan() {
   Object.keys(m).forEach(function (id) { if (m[id]) $(id).value = m[id]; });
   if (PRE.u && !PRE.off) $("off_u").value = PRE.u;
   if (PRE.cn && !PRE.ws_cn) $("ws_cn").value = PRE.cn;
+  if (PRE.nq) $("u_nq").dataset.goc = String(PRE.nq).toUpperCase();
   if (PRE.b1) $("b1").checked = true;
   if (PRE.b2) $("b2").checked = true;
   if (PRE.b3 !== false) $("b3").checked = true;
